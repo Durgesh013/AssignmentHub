@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Give marks | AssignmentHub{% endblock %}
+{% block content %}
+<a href="{% url 'teacher_assignment' submission.assignment_id %}">&larr; {{ submission.assignment.title }}</a>
+<h1 class="h3 mt-2">Marks for {{ submission.student.get_full_name|default:submission.student.username }}
+  {% include "submissions/_status_badge.html" %}</h1>
+<div class="row">
+  <div class="col-lg-7 mb-3">
+    <iframe src="{% url 'submission_file' submission.pk %}" title="Student's PDF" class="w-100 border" style="height: 75vh"></iframe>
+    <a href="{% url 'submission_file' submission.pk %}" target="_blank" rel="noopener">Open in a new tab</a>
+    {% if submission.assignment.question_pdf %}
+      | <a href="{% url 'question_file' submission.assignment_id %}" target="_blank" rel="noopener">Open the questions</a>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    <form method="post" class="card card-body" novalidate>
+      {% csrf_token %}
+      {% if was_published %}<div class="alert alert-info small">The student can see these marks now.</div>{% endif %}
+      {% include "assignments/_field.html" with field=form.marks %}
+      {% include "assignments/_field.html" with field=form.feedback %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" name="publish" value="1">Save and publish</button>
+        <button class="btn btn-outline-secondary">Save, hidden from student</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

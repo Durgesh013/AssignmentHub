@@ -19,8 +19,15 @@
 
 {% if assignment.is_published %}
   <h2 class="h5 mt-4">Student progress</h2>
+  <div class="d-flex gap-2 mb-2">
+    <form method="post" action="{% url 'publish_marks' assignment.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-primary btn-sm">Publish all hidden marks</button>
+    </form>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'export_marks' assignment.pk %}">Export marks (CSV)</a>
+  </div>
   <table class="table bg-white">
-    <thead><tr><th>Student</th><th>Attempt</th><th>Uploaded</th><th>AI result</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Student</th><th>Attempt</th><th>Uploaded</th><th>AI result</th><th>Status</th><th>Marks</th><th></th></tr></thead>
     <tbody>
       {% for row in rows %}
         <tr>
@@ -30,13 +37,15 @@
             <td>{{ row.submission.uploaded_at|date:"D j M Y, g:i A" }}</td>
             <td>{% if row.submission.validation_result %}{{ row.submission.validation_result.get_verdict_display }}{% if row.submission.validation_result.is_simulated %} (simulated){% endif %}{% else %}None{% endif %}</td>
             <td>{% include "submissions/_status_badge.html" with submission=row.submission %}</td>
-            <td><a href="{% url 'review_submission' row.submission.pk %}">Open</a></td>
+            <td>{% if row.grade %}{{ row.grade.marks|floatformat:"-2" }} / {{ assignment.max_marks }}{% if not row.grade.is_published %} <span class="badge text-bg-light border">Hidden</span>{% endif %}{% endif %}</td>
+            <td><a href="{% url 'review_submission' row.submission.pk %}">Open</a>
+              {% if row.submission.status == 'submitted' %}| <a href="{% url 'grade_submission' row.submission.pk %}">{% if row.grade %}Edit marks{% else %}Give marks{% endif %}</a>{% endif %}</td>
           {% else %}
-            <td colspan="5" class="text-body-secondary">Not uploaded</td>
+            <td colspan="6" class="text-body-secondary">Not uploaded</td>
           {% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="6">No students are enrolled in this class.</td></tr>
+        <tr><td colspan="7">No students are enrolled in this class.</td></tr>
       {% endfor %}
     </tbody>
   </table>

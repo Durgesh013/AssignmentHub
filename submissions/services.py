@@ -134,6 +134,10 @@ def accept(submission, teacher, reason=''):
 
 def return_work(submission, teacher, reason, resubmit_by=None):
     """Send work back. Also overrides an AI "valid" that was wrong."""
+    if Submission.objects.filter(pk=submission.pk, grade__is_published=True).exists():
+        raise ActionNotAllowed(
+            'The student can already see marks for this work. Hide them first.'
+        )
     _save_decision(
         submission,
         teacher,

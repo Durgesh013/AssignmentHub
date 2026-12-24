@@ -8,6 +8,8 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from accounts.models import User
+from grading.models import Grade
+from grading.services import class_rows
 from submissions import services
 from submissions.forms import DisputeForm, UploadForm
 
@@ -54,7 +56,7 @@ def edit_form(request, assignment):
 @role_required(User.Role.TEACHER)
 def teacher_assignment(request, pk):
     assignment = get_object_or_404(Assignment.objects.for_teacher(request.user), pk=pk)
-    rows = services.tracking_rows(assignment) if assignment.is_published else []
+    rows = class_rows(assignment) if assignment.is_published else []
     return render(
         request, 'assignments/teacher_detail.html', {'assignment': assignment, 'rows': rows}
     )
@@ -122,6 +124,9 @@ def student_assignment(request, pk):
             'form': form,
             'block_reason': services.upload_block_reason(assignment, latest),
             'latest': latest,
+            'grade': Grade.objects.visible_to(request.user)
+            .filter(submission__assignment=assignment)
+            .first(),
             'upload_is_late': timezone.now()
             > services.upload_deadline(assignment, latest),
             'can_dispute': latest is not None and services.can_dispute(latest),

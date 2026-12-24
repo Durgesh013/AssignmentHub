@@ -5,6 +5,15 @@
 <h1 class="h3 mt-2">{{ assignment.title }}</h1>
 {% include "assignments/_details.html" %}
 
+{% if grade %}
+  <div class="card border-success mt-4">
+    <div class="card-body">
+      <h2 class="h5">Marks: {{ grade.marks|floatformat:"-2" }} / {{ assignment.max_marks }}</h2>
+      {% if grade.feedback %}{{ grade.feedback|linebreaks }}{% endif %}
+    </div>
+  </div>
+{% endif %}
+
 <h2 class="h5 mt-4">My work</h2>
 {% if submissions %}
   <table class="table bg-white">

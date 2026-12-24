@@ -17,6 +17,9 @@
   <div class="col-lg-5">
     {% include "validation/_result.html" %}
     {% include "submissions/_history.html" %}
+    {% if submission.status == 'submitted' %}
+      <a class="btn btn-primary mb-3" href="{% url 'grade_submission' submission.pk %}">Give or edit marks</a>
+    {% endif %}
     {% if submission.status == 'needs_review' or submission.status == 'submitted' %}
       <form method="post" class="card card-body" novalidate>
         <h2 class="h5">Your decision</h2>

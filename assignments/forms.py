@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from grading.models import Grade
+
 from .models import Assignment, ValidationCriterion
 from .pdf_checks import MAX_PDF_MB, check_pdf
 
@@ -69,6 +71,14 @@ class AssignmentForm(forms.ModelForm):
         if 'deadline' in self.changed_data and deadline <= timezone.now():
             raise ValidationError('Choose a deadline in the future.')
         return deadline
+
+    def clean_max_marks(self):
+        max_marks = self.cleaned_data['max_marks']
+        if self.instance.pk and Grade.objects.filter(
+            submission__assignment=self.instance, marks__gt=max_marks
+        ).exists():
+            raise ValidationError('A student already has more marks than this.')
+        return max_marks
 
     def save(self, commit=True):
         assignment = self.instance

@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     'assignments',
     'submissions',
     'validation',
+    'grading',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My marks | AssignmentHub{% endblock %}
+{% block content %}
+<a href="{% url 'student_dashboard' %}">&larr; Dashboard</a>
+<h1 class="h3 mt-2">My marks</h1>
+{% if grades %}
+  <table class="table bg-white">
+    <thead><tr><th>Assignment</th><th>Subject</th><th>Marks</th><th>Feedback</th></tr></thead>
+    <tbody>
+      {% for grade in grades %}
+        <tr>
+          <td>{{ grade.submission.assignment.title }}</td>
+          <td>{{ grade.submission.assignment.teaching_assignment.subject }}</td>
+          <td>{{ grade.marks|floatformat:"-2" }} / {{ grade.submission.assignment.max_marks }}</td>
+          <td>{{ grade.feedback|linebreaksbr }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No marks have been published yet.</p>
+{% endif %}
+{% endblock %}
