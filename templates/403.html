@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Not allowed | AssignmentHub{% endblock %}
+{% block content %}
+<h1 class="h3">You can't open this page</h1>
+<p>It is meant for a different kind of account. Check that you logged in with the right one.</p>
+<a class="btn btn-primary" href="{% url 'dashboard' %}">Go to my dashboard</a>
+{% endblock %}
