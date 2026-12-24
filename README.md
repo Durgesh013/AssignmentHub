@@ -11,6 +11,7 @@ pip install -r requirements.txt
 cp .env.example .env              # then put a real key in .env
 python manage.py migrate          # create the database tables
 python manage.py createsuperuser  # create an administrator
+python manage.py seed_demo        # optional: add sample data
 python manage.py runserver        # open http://127.0.0.1:8000
 ```
 

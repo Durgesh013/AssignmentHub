@@ -2,8 +2,9 @@
 {% block title %}Administrator dashboard | AssignmentHub{% endblock %}
 {% block content %}
 <h1 class="h3">Administrator dashboard</h1>
-<p>Classes, subjects and enrollments arrive in Milestone 2.</p>
-{% if user.is_staff %}
-  <a class="btn btn-primary" href="{% url 'admin:index' %}">Manage users</a>
-{% endif %}
+<div class="list-group mt-3">
+  <a class="list-group-item list-group-item-action" href="{% url 'admin:accounts_user_changelist' %}">Students, teachers and administrators</a>
+  <a class="list-group-item list-group-item-action" href="{% url 'admin:academics_subject_changelist' %}">Subjects</a>
+  <a class="list-group-item list-group-item-action" href="{% url 'admin:academics_classgroup_changelist' %}">Classes, including their teachers and students</a>
+</div>
 {% endblock %}

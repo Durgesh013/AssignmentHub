@@ -20,3 +20,8 @@ class User(AbstractUser):
     role = models.CharField(max_length=10, choices=Role, default=Role.STUDENT)
 
     objects = AssignmentHubUserManager()
+
+    def save(self, *args, **kwargs):
+        # The role alone decides who can use the admin site.
+        self.is_staff = self.is_superuser = self.role == self.Role.ADMIN
+        super().save(*args, **kwargs)

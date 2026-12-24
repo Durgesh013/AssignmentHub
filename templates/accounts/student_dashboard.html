@@ -2,5 +2,21 @@
 {% block title %}Student dashboard | AssignmentHub{% endblock %}
 {% block content %}
 <h1 class="h3">Student dashboard</h1>
-<p>Your assignments will appear here in Milestone 3.</p>
+<h2 class="h5 mt-4">My subjects</h2>
+{% if subjects %}
+  <table class="table bg-white">
+    <thead><tr><th>Subject</th><th>Class</th><th>Teacher</th></tr></thead>
+    <tbody>
+      {% for item in subjects %}
+        <tr>
+          <td>{{ item.subject }}</td>
+          <td>{{ item.class_group }}</td>
+          <td>{{ item.teacher.get_full_name|default:item.teacher.username }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>You have no subjects yet. An administrator needs to add you to a class.</p>
+{% endif %}
 {% endblock %}
