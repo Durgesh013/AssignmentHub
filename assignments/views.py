@@ -5,6 +5,8 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from accounts.models import User
+from submissions import services
+from submissions.forms import UploadForm
 
 from .forms import AssignmentForm, CriterionFormSet
 from .models import Assignment
@@ -68,4 +70,26 @@ def publish_assignment(request, pk):
 @role_required(User.Role.STUDENT)
 def student_assignment(request, pk):
     assignment = get_object_or_404(Assignment.objects.for_student(request.user), pk=pk)
-    return render(request, 'assignments/student_detail.html', {'assignment': assignment})
+    submissions = list(assignment.submissions.filter(student=request.user))
+    form = UploadForm()
+    if request.method == 'POST':
+        form = UploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                services.submit(assignment, request.user, form.cleaned_data['pdf'])
+            except services.SubmissionNotAllowed as error:
+                messages.error(request, str(error))
+            else:
+                messages.success(request, 'Your PDF was uploaded.')
+            return redirect('student_assignment', pk=pk)
+    latest = submissions[0] if submissions else None
+    return render(
+        request,
+        'assignments/student_detail.html',
+        {
+            'assignment': assignment,
+            'submissions': submissions,
+            'form': form,
+            'block_reason': services.upload_block_reason(assignment, latest),
+        },
+    )

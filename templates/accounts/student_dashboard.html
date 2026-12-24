@@ -5,7 +5,7 @@
 <h2 class="h5 mt-4">My assignments</h2>
 {% if assignments %}
   <table class="table bg-white">
-    <thead><tr><th>Title</th><th>Subject</th><th>Deadline</th><th>Status</th></tr></thead>
+    <thead><tr><th>Title</th><th>Subject</th><th>Deadline</th><th>Status</th><th>My work</th></tr></thead>
     <tbody>
       {% for assignment in assignments %}
         <tr>
@@ -13,6 +13,11 @@
           <td>{{ assignment.teaching_assignment.subject }}</td>
           <td>{{ assignment.deadline|date:"D j M Y, g:i A" }}</td>
           <td>{% include "assignments/_deadline_badge.html" %}</td>
+          <td>
+            {% if assignment.latest_submission %}
+              {% include "submissions/_status_badge.html" with submission=assignment.latest_submission %}
+            {% else %}Not uploaded{% endif %}
+          </td>
         </tr>
       {% endfor %}
     </tbody>

@@ -1,0 +1,4 @@
+{% if submission.status == 'submitted' %}<span class="badge text-bg-success">{{ submission.get_status_display }}</span>
+{% elif submission.status == 'returned' %}<span class="badge text-bg-danger">{{ submission.get_status_display }}</span>
+{% else %}<span class="badge text-bg-info">{{ submission.get_status_display }}</span>{% endif %}
+{% if submission.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}

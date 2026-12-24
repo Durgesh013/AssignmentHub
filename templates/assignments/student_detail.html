@@ -4,5 +4,34 @@
 <a href="{% url 'student_dashboard' %}">&larr; Dashboard</a>
 <h1 class="h3 mt-2">{{ assignment.title }}</h1>
 {% include "assignments/_details.html" %}
-<p class="text-body-secondary">PDF upload arrives in Milestone 4.</p>
+
+<h2 class="h5 mt-4">My work</h2>
+{% if submissions %}
+  <table class="table bg-white">
+    <thead><tr><th>Attempt</th><th>File</th><th>Uploaded</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for submission in submissions %}
+        <tr>
+          <td>{{ submission.attempt_number }}</td>
+          <td><a href="{% url 'submission_file' submission.pk %}">{{ submission.original_filename }}</a></td>
+          <td>{{ submission.uploaded_at|date:"D j M Y, g:i A" }}</td>
+          <td>{% include "submissions/_status_badge.html" %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+{% if block_reason %}
+  <p class="text-body-secondary">{{ block_reason }}</p>
+{% else %}
+  {% if assignment.is_past_deadline %}
+    <div class="alert alert-warning">The deadline has passed. Your work will be marked as late.</div>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="card card-body">
+    {% csrf_token %}
+    {% include "assignments/_field.html" with field=form.pdf %}
+    <div><button class="btn btn-primary">Upload</button></div>
+  </form>
+{% endif %}
 {% endblock %}

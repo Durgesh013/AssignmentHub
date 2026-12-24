@@ -26,6 +26,14 @@ def student_dashboard(request):
     assignments = Assignment.objects.for_student(request.user).select_related(
         'teaching_assignment__class_group', 'teaching_assignment__subject'
     )
+    # Find the newest attempt for each assignment. Going from oldest to newest,
+    # each later attempt replaces the earlier one.
+    latest = {
+        submission.assignment_id: submission
+        for submission in request.user.submissions.order_by('attempt_number')
+    }
+    for assignment in assignments:
+        assignment.latest_submission = latest.get(assignment.pk)
     return render(
         request,
         'accounts/student_dashboard.html',
