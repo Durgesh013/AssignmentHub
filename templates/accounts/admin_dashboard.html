@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard | AssignmentHub{% endblock %}
+{% block content %}
+<h1 class="h3">Administrator dashboard</h1>
+<p>Classes, subjects and enrollments arrive in Milestone 2.</p>
+{% if user.is_staff %}
+  <a class="btn btn-primary" href="{% url 'admin:index' %}">Manage users</a>
+{% endif %}
+{% endblock %}
