@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Review | AssignmentHub{% endblock %}
+{% block content %}
+<a href="{% url 'review_queue' %}">&larr; Review queue</a> |
+<a href="{% url 'teacher_assignment' submission.assignment_id %}">{{ submission.assignment.title }}</a>
+<h1 class="h3 mt-2">{{ submission.student.get_full_name|default:submission.student.username }}, attempt {{ submission.attempt_number }}
+  {% include "submissions/_status_badge.html" %}</h1>
+{% if submission.review_reason %}<div class="alert alert-info">Why it needs you: {{ submission.get_review_reason_display }}.</div>{% endif %}
+<div class="row">
+  <div class="col-lg-7 mb-3">
+    <iframe src="{% url 'submission_file' submission.pk %}" title="Student's PDF" class="w-100 border" style="height: 75vh"></iframe>
+    <a href="{% url 'submission_file' submission.pk %}" target="_blank" rel="noopener">Open {{ submission.original_filename }} in a new tab</a>
+    {% if submission.assignment.question_pdf %}
+      | <a href="{% url 'question_file' submission.assignment_id %}" target="_blank" rel="noopener">Open the questions</a>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    {% include "validation/_result.html" %}
+    {% include "submissions/_history.html" %}
+    {% if submission.status == 'needs_review' or submission.status == 'submitted' %}
+      <form method="post" class="card card-body" novalidate>
+        <h2 class="h5">Your decision</h2>
+        {% csrf_token %}
+        {% include "assignments/_field.html" with field=form.reason %}
+        {% include "assignments/_field.html" with field=form.resubmit_by %}
+        {% if submission.assignment.is_past_deadline and not submission.assignment.allow_late %}
+          <div class="alert alert-warning small">The deadline has passed. Without a "Resubmit by" time, the student can't upload again.</div>
+        {% endif %}
+        <div class="d-flex gap-2">
+          {% if submission.status == 'needs_review' %}
+            <button class="btn btn-success" name="action" value="accept">Accept as submitted</button>
+          {% endif %}
+          <button class="btn btn-outline-danger" name="action" value="return">Return to student</button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

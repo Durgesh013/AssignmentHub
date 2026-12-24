@@ -2,13 +2,14 @@ from django.contrib import messages
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from accounts.models import User
 from submissions import services
-from submissions.forms import UploadForm
+from submissions.forms import DisputeForm, UploadForm
 
 from .forms import AssignmentForm, CriterionFormSet
 from .models import Assignment
@@ -53,7 +54,10 @@ def edit_form(request, assignment):
 @role_required(User.Role.TEACHER)
 def teacher_assignment(request, pk):
     assignment = get_object_or_404(Assignment.objects.for_teacher(request.user), pk=pk)
-    return render(request, 'assignments/teacher_detail.html', {'assignment': assignment})
+    rows = services.tracking_rows(assignment) if assignment.is_published else []
+    return render(
+        request, 'assignments/teacher_detail.html', {'assignment': assignment, 'rows': rows}
+    )
 
 
 @cache_control(private=True, no_store=True)
@@ -91,11 +95,7 @@ def publish_assignment(request, pk):
 @role_required(User.Role.STUDENT)
 def student_assignment(request, pk):
     assignment = get_object_or_404(Assignment.objects.for_student(request.user), pk=pk)
-    submissions = list(
-        assignment.submissions.filter(student=request.user)
-        .select_related('validation_result')
-        .prefetch_related('validation_result__criteria')
-    )
+    submissions = list(assignment.submissions.filter(student=request.user).with_history())
     form = UploadForm()
     if request.method == 'POST':
         form = UploadForm(request.POST, request.FILES)
@@ -104,7 +104,7 @@ def student_assignment(request, pk):
                 submission = services.submit(
                     assignment, request.user, form.cleaned_data['pdf']
                 )
-            except services.SubmissionNotAllowed as error:
+            except services.ActionNotAllowed as error:
                 messages.error(request, str(error))
             else:
                 messages.success(
@@ -121,5 +121,10 @@ def student_assignment(request, pk):
             'submissions': submissions,
             'form': form,
             'block_reason': services.upload_block_reason(assignment, latest),
+            'latest': latest,
+            'upload_is_late': timezone.now()
+            > services.upload_deadline(assignment, latest),
+            'can_dispute': latest is not None and services.can_dispute(latest),
+            'dispute_form': DisputeForm(),
         },
     )

@@ -19,10 +19,7 @@
     {% elif submission.status == 'checking' %}
       <p class="mb-0">This check has not finished yet.</p>
     {% else %}
-      <p>The automatic check could not finish. Your work is saved.</p>
-    {% endif %}
-    {% if submission.status == 'needs_review' %}
-      <p class="mb-0">A teacher will review this and make the final decision. You don't need to do anything now.</p>
+      <p>The automatic check could not finish. The work is saved.</p>
     {% endif %}
   </div>
 </div>

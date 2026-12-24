@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Review queue | AssignmentHub{% endblock %}
+{% block content %}
+<a href="{% url 'teacher_dashboard' %}">&larr; Dashboard</a>
+<h1 class="h3 mt-2">Review queue</h1>
+<p class="text-body-secondary">Only work that needs a person appears here, oldest first.</p>
+{% if waiting %}
+  <table class="table bg-white">
+    <thead><tr><th>Student</th><th>Assignment</th><th>Class</th><th>Uploaded</th><th>Why it needs you</th><th></th></tr></thead>
+    <tbody>
+      {% for submission in waiting %}
+        <tr>
+          <td>{{ submission.student.get_full_name }} ({{ submission.student.username }})</td>
+          <td>{{ submission.assignment.title }}</td>
+          <td>{{ submission.assignment.teaching_assignment.class_group }}</td>
+          <td>{{ submission.uploaded_at|date:"D j M Y, g:i A" }}</td>
+          <td>{{ submission.get_review_reason_display }}</td>
+          <td><a class="btn btn-primary btn-sm" href="{% url 'review_submission' submission.pk %}">Review</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Nothing is waiting for you.</p>
+{% endif %}
+{% endblock %}

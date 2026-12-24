@@ -134,7 +134,7 @@ class UploadRuleTests(SubmissionTestCase):
         # Pretend the second request looked before the first one was saved.
         with patch('submissions.services.upload_block_reason', return_value=None):
             with patch('django.db.models.query.QuerySet.first', return_value=None):
-                with self.assertRaises(services.SubmissionNotAllowed):
+                with self.assertRaises(services.ActionNotAllowed):
                     services.submit(self.assignment, self.student, make_pdf())
         self.assertEqual(Submission.objects.count(), 1)
         self.assertEqual(len(self.saved_files()), 1)

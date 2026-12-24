@@ -1,0 +1,20 @@
+{% for decision in submission.decisions.all %}
+  <div class="card mb-3 border-{% if decision.action == 'accept' %}success{% else %}danger{% endif %}">
+    <div class="card-body">
+      <h3 class="h6">{{ decision.get_action_display }} by {{ decision.teacher.get_full_name|default:decision.teacher.username }}, attempt {{ submission.attempt_number }}</h3>
+      <p class="small text-body-secondary mb-1">{{ decision.created_at|date:"D j M Y, g:i A" }}</p>
+      {% if decision.reason %}{{ decision.reason|linebreaks }}{% endif %}
+      {% if decision.resubmit_by %}<p class="mb-0">Resubmit by {{ decision.resubmit_by|date:"D j M Y, g:i A" }}</p>{% endif %}
+    </div>
+  </div>
+{% endfor %}
+{% if submission.dispute %}
+  <div class="card mb-3 border-warning">
+    <div class="card-body">
+      <h3 class="h6">Student's dispute, attempt {{ submission.attempt_number }}
+        <span class="badge text-bg-light border">{% if submission.dispute.resolved_at %}Resolved{% else %}Open{% endif %}</span></h3>
+      <p class="small text-body-secondary mb-1">{{ submission.dispute.created_at|date:"D j M Y, g:i A" }}</p>
+      {{ submission.dispute.message|linebreaks }}
+    </div>
+  </div>
+{% endif %}

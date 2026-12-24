@@ -2,6 +2,7 @@ from django.shortcuts import redirect, render
 
 from academics.models import TeachingAssignment
 from assignments.models import Assignment
+from submissions.models import Submission
 
 from .decorators import role_required
 from .models import User
@@ -50,7 +51,11 @@ def teacher_dashboard(request):
     return render(
         request,
         'accounts/teacher_dashboard.html',
-        {'classes': classes, 'assignments': assignments},
+        {
+            'classes': classes,
+            'assignments': assignments,
+            'waiting_count': Submission.objects.waiting_for(request.user).count(),
+        },
     )
 
 
