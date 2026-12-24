@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ is_new|yesno:"New assignment,Edit assignment" }} | AssignmentHub{% endblock %}
+{% block content %}
+<h1 class="h3">{{ is_new|yesno:"New assignment,Edit assignment" }}</h1>
+<form method="post" class="mt-3" novalidate>
+  {% csrf_token %}
+  {% if form.teaching_assignment %}
+    {% include "assignments/_field.html" with field=form.teaching_assignment %}
+  {% endif %}
+  {% include "assignments/_field.html" with field=form.title %}
+  {% include "assignments/_field.html" with field=form.instructions %}
+  <div class="row">
+    <div class="col-md-6">{% include "assignments/_field.html" with field=form.deadline %}</div>
+    <div class="col-md-6">{% include "assignments/_field.html" with field=form.max_marks %}</div>
+  </div>
+  <div class="form-check mb-4">
+    {{ form.allow_late }}
+    <label class="form-check-label" for="{{ form.allow_late.id_for_label }}">Allow late submissions</label>
+  </div>
+
+  <h2 class="h5">Validation criteria</h2>
+  <p class="text-body-secondary small">
+    What the AI should check, for example "Includes a conclusion". Empty boxes are ignored.
+    To add more, save and then edit again.
+  </p>
+  {{ criteria.management_form }}
+  {% for error in criteria.non_form_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+  {% for item in criteria %}
+    <div class="mb-2">
+      {{ item.id }}
+      <label class="visually-hidden" for="{{ item.description.id_for_label }}">Criterion {{ forloop.counter }}</label>
+      {{ item.description }}
+      {% for error in item.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      {% if item.instance.pk %}
+        <label class="small text-danger">{{ item.DELETE }} Remove</label>
+      {% endif %}
+    </div>
+  {% endfor %}
+  <button class="btn btn-primary mt-3">{{ is_new|yesno:"Save draft,Save changes" }}</button>
+  <a class="btn btn-link mt-3" href="{% url 'teacher_dashboard' %}">Cancel</a>
+</form>
+{% endblock %}

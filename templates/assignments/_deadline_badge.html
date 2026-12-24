@@ -1,0 +1,3 @@
+{% if not assignment.is_past_deadline %}<span class="badge text-bg-success">Open</span>
+{% elif assignment.allow_late %}<span class="badge text-bg-warning">Late submissions allowed</span>
+{% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}

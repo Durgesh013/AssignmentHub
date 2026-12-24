@@ -1,9 +1,13 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from academics.models import ClassGroup, Enrollment, Subject, TeachingAssignment
 from accounts.models import User
+from assignments.models import Assignment
 
 DEMO_PASSWORD = 'demo-pass-123'
 
@@ -50,6 +54,21 @@ class Command(BaseCommand):
         # Students 1 and 2 are in class A; students 3 and 4 are in class B.
         for student, class_group in zip(students, [class_a, class_a, class_b, class_b]):
             Enrollment.objects.get_or_create(student=student, class_group=class_group)
+
+        lesson = TeachingAssignment.objects.get(class_group=class_a, subject=python)
+        assignment, created = Assignment.objects.get_or_create(
+            teaching_assignment=lesson,
+            title='Demo: Python loops report',
+            defaults={
+                'instructions': 'Write a short report explaining for and while loops.',
+                'deadline': timezone.now() + timedelta(days=7),
+                'max_marks': 20,
+                'is_published': True,
+            },
+        )
+        if created:
+            for text in ['Explains both types of loop', 'Includes a code example']:
+                assignment.criteria.create(description=text)
 
         self.stdout.write(
             self.style.SUCCESS('Demo data is ready. Log in with any of these:')

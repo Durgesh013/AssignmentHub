@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} | AssignmentHub{% endblock %}
+{% block content %}
+<a href="{% url 'student_dashboard' %}">&larr; Dashboard</a>
+<h1 class="h3 mt-2">{{ assignment.title }}</h1>
+{% include "assignments/_details.html" %}
+<p class="text-body-secondary">PDF upload arrives in Milestone 4.</p>
+{% endblock %}

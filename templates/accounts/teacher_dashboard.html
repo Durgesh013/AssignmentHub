@@ -2,6 +2,27 @@
 {% block title %}Teacher dashboard | AssignmentHub{% endblock %}
 {% block content %}
 <h1 class="h3">Teacher dashboard</h1>
+{% if classes %}<a class="btn btn-primary mt-2" href="{% url 'create_assignment' %}">New assignment</a>{% endif %}
+<h2 class="h5 mt-4">My assignments</h2>
+{% if assignments %}
+  <table class="table bg-white">
+    <thead><tr><th>Title</th><th>Subject</th><th>Class</th><th>Deadline</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for assignment in assignments %}
+        <tr>
+          <td><a href="{% url 'teacher_assignment' assignment.pk %}">{{ assignment.title }}</a></td>
+          <td>{{ assignment.teaching_assignment.subject }}</td>
+          <td>{{ assignment.teaching_assignment.class_group }}</td>
+          <td>{{ assignment.deadline|date:"D j M Y, g:i A" }}</td>
+          <td>{% if assignment.is_published %}{% include "assignments/_deadline_badge.html" %}{% else %}<span class="badge text-bg-light border">Draft</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No assignments yet.</p>
+{% endif %}
+
 <h2 class="h5 mt-4">My classes</h2>
 {% if classes %}
   <table class="table bg-white">

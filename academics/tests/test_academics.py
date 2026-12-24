@@ -8,6 +8,7 @@ from django.urls import reverse
 
 from academics.models import ClassGroup, Enrollment, Subject, TeachingAssignment
 from accounts.models import User
+from assignments.models import Assignment
 
 
 class AcademicsTestCase(TestCase):
@@ -118,6 +119,7 @@ class SeedDemoTests(TestCase):
         self.assertEqual(User.objects.count(), 7)
         self.assertEqual(TeachingAssignment.objects.count(), 3)
         self.assertEqual(Enrollment.objects.count(), 4)
+        self.assertEqual(Assignment.objects.get().criteria.count(), 2)
         self.assertTrue(self.client.login(username='demo_student1', password='demo-pass-123'))
 
     @override_settings(DEBUG=False)

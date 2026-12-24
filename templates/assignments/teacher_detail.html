@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} | AssignmentHub{% endblock %}
+{% block content %}
+<a href="{% url 'teacher_dashboard' %}">&larr; Dashboard</a>
+<h1 class="h3 mt-2">{{ assignment.title }}
+  {% if assignment.is_published %}<span class="badge text-bg-primary">Published</span>
+  {% else %}<span class="badge text-bg-secondary">Draft</span>{% endif %}
+</h1>
+{% include "assignments/_details.html" %}
+<div class="d-flex gap-2">
+  <a class="btn btn-outline-primary" href="{% url 'edit_assignment' assignment.pk %}">Edit</a>
+  {% if not assignment.is_published %}
+    <form method="post" action="{% url 'publish_assignment' assignment.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-primary">Publish to students</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

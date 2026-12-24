@@ -1,0 +1,71 @@
+from django.contrib import messages
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from accounts.decorators import role_required
+from accounts.models import User
+
+from .forms import AssignmentForm, CriterionFormSet
+from .models import Assignment
+
+# get_object_or_404 searches only what this person may see. Someone else's
+# assignment gives "404 Not Found", even if they type its address.
+
+
+@role_required(User.Role.TEACHER)
+def create_assignment(request):
+    return edit_form(request, Assignment())
+
+
+@role_required(User.Role.TEACHER)
+def edit_assignment(request, pk):
+    assignment = get_object_or_404(Assignment.objects.for_teacher(request.user), pk=pk)
+    return edit_form(request, assignment)
+
+
+def edit_form(request, assignment):
+    """Show and save the form used for both new and existing assignments."""
+    data = request.POST if request.method == 'POST' else None
+    is_new = assignment.pk is None
+    form = AssignmentForm(data, instance=assignment, teacher=request.user)
+    criteria = CriterionFormSet(data, instance=assignment)
+    # Check both, so the teacher sees every mistake at once.
+    if data is not None and all([form.is_valid(), criteria.is_valid()]):
+        with transaction.atomic():  # save everything or nothing
+            form.save()
+            criteria.save()
+        messages.success(request, 'Draft saved.' if is_new else 'Changes saved.')
+        return redirect('teacher_assignment', pk=assignment.pk)
+    return render(
+        request,
+        'assignments/form.html',
+        {'form': form, 'criteria': criteria, 'is_new': is_new},
+    )
+
+
+@role_required(User.Role.TEACHER)
+def teacher_assignment(request, pk):
+    assignment = get_object_or_404(Assignment.objects.for_teacher(request.user), pk=pk)
+    return render(request, 'assignments/teacher_detail.html', {'assignment': assignment})
+
+
+@require_POST
+@role_required(User.Role.TEACHER)
+def publish_assignment(request, pk):
+    assignment = get_object_or_404(Assignment.objects.for_teacher(request.user), pk=pk)
+    problems = [] if assignment.is_published else assignment.publish_problems()
+    if problems:
+        for problem in problems:
+            messages.error(request, problem)
+    elif not assignment.is_published:
+        assignment.is_published = True
+        assignment.save(update_fields=['is_published'])
+        messages.success(request, 'Published. Students in this class can now see it.')
+    return redirect('teacher_assignment', pk=pk)
+
+
+@role_required(User.Role.STUDENT)
+def student_assignment(request, pk):
+    assignment = get_object_or_404(Assignment.objects.for_student(request.user), pk=pk)
+    return render(request, 'assignments/student_detail.html', {'assignment': assignment})

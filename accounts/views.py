@@ -1,6 +1,7 @@
 from django.shortcuts import redirect, render
 
 from academics.models import TeachingAssignment
+from assignments.models import Assignment
 
 from .decorators import role_required
 from .models import User
@@ -22,13 +23,27 @@ def student_dashboard(request):
     subjects = TeachingAssignment.objects.filter(
         class_group__enrollments__student=request.user
     ).select_related('class_group', 'subject', 'teacher')
-    return render(request, 'accounts/student_dashboard.html', {'subjects': subjects})
+    assignments = Assignment.objects.for_student(request.user).select_related(
+        'teaching_assignment__class_group', 'teaching_assignment__subject'
+    )
+    return render(
+        request,
+        'accounts/student_dashboard.html',
+        {'subjects': subjects, 'assignments': assignments},
+    )
 
 
 @role_required(User.Role.TEACHER)
 def teacher_dashboard(request):
     classes = request.user.teaching_assignments.select_related('class_group', 'subject')
-    return render(request, 'accounts/teacher_dashboard.html', {'classes': classes})
+    assignments = Assignment.objects.for_teacher(request.user).select_related(
+        'teaching_assignment__class_group', 'teaching_assignment__subject'
+    )
+    return render(
+        request,
+        'accounts/teacher_dashboard.html',
+        {'classes': classes, 'assignments': assignments},
+    )
 
 
 @role_required(User.Role.ADMIN)

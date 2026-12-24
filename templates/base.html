@@ -26,7 +26,7 @@
   </nav>
   <main class="container py-4">
     {% for message in messages %}
-      <div class="alert alert-info">{{ message }}</div>
+      <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %}">{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
