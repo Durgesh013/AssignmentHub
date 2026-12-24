@@ -2,6 +2,16 @@
 {% block title %}Student dashboard | AssignmentHub{% endblock %}
 {% block content %}
 <h1 class="h3">Student dashboard</h1>
+{% for notice in notices %}
+  <div class="alert alert-{% if notice.kind == 'due_24h' %}danger{% else %}warning{% endif %} d-flex justify-content-between align-items-center">
+    <span><strong>{{ notice.get_kind_display }}:</strong>
+      <a class="alert-link" href="{% url 'student_assignment' notice.assignment_id %}">{{ notice.message }}</a></span>
+    <form method="post" action="{% url 'dismiss_notice' notice.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-sm btn-outline-secondary">Dismiss</button>
+    </form>
+  </div>
+{% endfor %}
 <a class="btn btn-outline-primary mt-2" href="{% url 'student_marks' %}">My marks</a>
 <h2 class="h5 mt-4">My assignments</h2>
 {% if assignments %}

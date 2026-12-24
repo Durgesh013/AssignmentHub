@@ -2,6 +2,7 @@ from django.shortcuts import redirect, render
 
 from academics.models import TeachingAssignment
 from assignments.models import Assignment
+from notifications.services import current_notices
 from submissions.models import Submission
 
 from .decorators import role_required
@@ -38,7 +39,11 @@ def student_dashboard(request):
     return render(
         request,
         'accounts/student_dashboard.html',
-        {'subjects': subjects, 'assignments': assignments},
+        {
+            'subjects': subjects,
+            'assignments': assignments,
+            'notices': current_notices(request.user, assignments),
+        },
     )
 
 

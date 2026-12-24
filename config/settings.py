@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'submissions',
     'validation',
     'grading',
+    'notifications',
 ]
 
 MIDDLEWARE = [
@@ -176,3 +177,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+DEFAULT_FROM_EMAIL = 'AssignmentHub <noreply@example.com>'
+
+# The start of links inside emails. Change it in .env for a real website.
+SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000').rstrip('/')

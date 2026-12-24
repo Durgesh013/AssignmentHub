@@ -80,6 +80,10 @@ class Command(BaseCommand):
         user, created = User.objects.get_or_create(
             username=username, defaults={'first_name': first_name, 'role': role}
         )
+        if not user.email:
+            # example.com is reserved for examples, so nobody receives these.
+            user.email = f'{username}@example.com'
+            user.save()
         if created:
             user.set_password(DEMO_PASSWORD)
             user.save()

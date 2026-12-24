@@ -34,3 +34,15 @@ The AI check is **pretend** for now. It looks only at the filename:
 | `sim_error` | The check crashes, so a teacher reviews it |
 
 If the server stops during a check, run `python manage.py check_waiting`.
+
+## Deadline reminders
+
+```bash
+python manage.py send_reminders
+```
+
+This reminds students who still need to upload work due within 3 days, and again
+within 24 hours. Running it twice never sends the same reminder twice. On a real
+website, a scheduler such as cron should run it every hour.
+
+Emails are only printed in the terminal for now. Nothing is really sent.

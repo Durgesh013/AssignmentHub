@@ -9,4 +9,5 @@ urlpatterns = [
     path('', include('assignments.urls')),
     path('', include('submissions.urls')),
     path('', include('grading.urls')),
+    path('', include('notifications.urls')),
 ]
