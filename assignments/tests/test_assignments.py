@@ -92,17 +92,21 @@ class TeacherTests(AssignmentTestCase):
                 self.assertFalse(Assignment.objects.exists())
 
     def test_publish(self):
-        assignment = self.make()
+        assignment = self.make(question_pdf='questions/test.pdf')
         self.client.post(reverse('publish_assignment', args=[assignment.pk]))
         assignment.refresh_from_db()
         self.assertTrue(assignment.is_published)
 
-    def test_cannot_publish_without_criteria_or_after_deadline(self):
-        for assignment in [
-            self.make(criteria=()),
-            self.make(deadline=timezone.now() - timedelta(hours=1)),
+    def test_cannot_publish_unfinished_or_expired_work(self):
+        pdf = 'questions/test.pdf'
+        past = timezone.now() - timedelta(hours=1)
+        for assignment, message in [
+            (self.make(), 'Attach the question PDF'),
+            (self.make(question_pdf=pdf, criteria=()), 'Add at least one'),
+            (self.make(question_pdf=pdf, deadline=past), 'already passed'),
         ]:
-            self.client.post(reverse('publish_assignment', args=[assignment.pk]))
+            url = reverse('publish_assignment', args=[assignment.pk])
+            self.assertContains(self.client.post(url, follow=True), message)
             assignment.refresh_from_db()
             self.assertFalse(assignment.is_published)
 

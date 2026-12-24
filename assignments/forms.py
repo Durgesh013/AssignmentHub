@@ -1,25 +1,44 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils import timezone
 
 from .models import Assignment, ValidationCriterion
+from .pdf_checks import MAX_PDF_MB, check_pdf
 
 
 class AssignmentForm(forms.ModelForm):
+    question_pdf = forms.FileField(
+        label=f'Question PDF (needed before publishing, up to {MAX_PDF_MB} MB)',
+        required=False,
+        max_length=255,
+        validators=[check_pdf],
+        widget=forms.FileInput(
+            attrs={'class': 'form-control', 'accept': 'application/pdf,.pdf'}
+        ),
+    )
+    remove_question_pdf = forms.BooleanField(
+        label='Remove the current PDF',
+        required=False,
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+    )
+
     class Meta:
         model = Assignment
         fields = [
             'teaching_assignment',
             'title',
+            'question_pdf',
             'instructions',
             'deadline',
             'max_marks',
             'allow_late',
         ]
+        labels = {'instructions': 'Instructions (optional)'}
         widgets = {
             'teaching_assignment': forms.Select(attrs={'class': 'form-select'}),
             'title': forms.TextInput(attrs={'class': 'form-control'}),
-            'instructions': forms.Textarea(attrs={'class': 'form-control', 'rows': 6}),
+            'instructions': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'deadline': forms.DateTimeInput(
                 format='%Y-%m-%dT%H:%M',
                 attrs={'class': 'form-control', 'type': 'datetime-local'},
@@ -30,9 +49,12 @@ class AssignmentForm(forms.ModelForm):
 
     def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, **kwargs)
+        self.old_pdf = self.instance.question_pdf.name
         if self.instance.is_published:
             # Moving published work to another class would confuse students.
             del self.fields['teaching_assignment']
+            # Published work must keep its PDF. It can still be replaced.
+            del self.fields['remove_question_pdf']
         else:
             # Teachers can only choose classes they teach.
             field = self.fields['teaching_assignment']
@@ -47,6 +69,20 @@ class AssignmentForm(forms.ModelForm):
         if 'deadline' in self.changed_data and deadline <= timezone.now():
             raise ValidationError('Choose a deadline in the future.')
         return deadline
+
+    def save(self, commit=True):
+        assignment = self.instance
+        if 'question_pdf' in self.changed_data:
+            assignment.question_filename = self.cleaned_data['question_pdf'].name
+        elif self.cleaned_data.get('remove_question_pdf'):
+            assignment.question_pdf = ''
+            assignment.question_filename = ''
+        super().save(commit)
+        if self.old_pdf and assignment.question_pdf.name != self.old_pdf:
+            # Delete the replaced file, but only once the change is safely saved.
+            storage, old_pdf = assignment.question_pdf.storage, self.old_pdf
+            transaction.on_commit(lambda: storage.delete(old_pdf))
+        return assignment
 
 
 class BaseCriterionFormSet(forms.BaseInlineFormSet):

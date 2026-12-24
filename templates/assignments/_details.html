@@ -9,8 +9,14 @@
   <dt class="col-sm-3">Late submissions</dt>
   <dd class="col-sm-9">{{ assignment.allow_late|yesno:"Allowed (marked as late),Not allowed" }}</dd>
 </dl>
-<h2 class="h5">Instructions</h2>
-<div class="card card-body mb-4">{{ assignment.instructions|linebreaks }}</div>
+{% if assignment.question_pdf %}
+  <h2 class="h5">Questions</h2>
+  <p><a class="btn btn-outline-primary" href="{% url 'question_file' assignment.pk %}" target="_blank" rel="noopener">Open {{ assignment.question_filename }}</a></p>
+{% endif %}
+{% if assignment.instructions %}
+  <h2 class="h5">Instructions</h2>
+  <div class="card card-body mb-4">{{ assignment.instructions|linebreaks }}</div>
+{% endif %}
 <h2 class="h5">What will be checked</h2>
 <p class="text-body-secondary small">These checks decide whether a submission is acceptable. They do not decide marks.</p>
 <ul>

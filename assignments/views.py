@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.db import transaction
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
@@ -28,9 +30,11 @@ def edit_assignment(request, pk):
 
 def edit_form(request, assignment):
     """Show and save the form used for both new and existing assignments."""
-    data = request.POST if request.method == 'POST' else None
+    data, files = None, None
+    if request.method == 'POST':
+        data, files = request.POST, request.FILES
     is_new = assignment.pk is None
-    form = AssignmentForm(data, instance=assignment, teacher=request.user)
+    form = AssignmentForm(data, files, instance=assignment, teacher=request.user)
     criteria = CriterionFormSet(data, instance=assignment)
     # Check both, so the teacher sees every mistake at once.
     if data is not None and all([form.is_valid(), criteria.is_valid()]):
@@ -50,6 +54,23 @@ def edit_form(request, assignment):
 def teacher_assignment(request, pk):
     assignment = get_object_or_404(Assignment.objects.for_teacher(request.user), pk=pk)
     return render(request, 'assignments/teacher_detail.html', {'assignment': assignment})
+
+
+@cache_control(private=True, no_store=True)
+def question_file(request, pk):
+    """Send the question PDF to people who may see the assignment."""
+    if request.user.role == User.Role.TEACHER:
+        allowed = Assignment.objects.for_teacher(request.user)
+    else:
+        allowed = Assignment.objects.for_student(request.user)
+    assignment = get_object_or_404(allowed, pk=pk)
+    if not assignment.question_pdf:
+        raise Http404
+    return FileResponse(
+        assignment.question_pdf.open('rb'),
+        filename=assignment.question_filename,
+        content_type='application/pdf',
+    )
 
 
 @require_POST

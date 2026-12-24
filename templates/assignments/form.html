@@ -2,12 +2,28 @@
 {% block title %}{{ is_new|yesno:"New assignment,Edit assignment" }} | AssignmentHub{% endblock %}
 {% block content %}
 <h1 class="h3">{{ is_new|yesno:"New assignment,Edit assignment" }}</h1>
-<form method="post" class="mt-3" novalidate>
+<form method="post" enctype="multipart/form-data" class="mt-3" novalidate>
   {% csrf_token %}
   {% if form.teaching_assignment %}
     {% include "assignments/_field.html" with field=form.teaching_assignment %}
   {% endif %}
   {% include "assignments/_field.html" with field=form.title %}
+  {% include "assignments/_field.html" with field=form.question_pdf %}
+  {% if form.is_bound %}
+    <p class="text-body-secondary small">If you chose a PDF, please choose it again. Browsers clear it when a form has errors.</p>
+  {% endif %}
+  {% if form.old_pdf %}
+    <div class="mb-3 small">
+      Current PDF: <a href="{% url 'question_file' form.instance.pk %}" target="_blank" rel="noopener">{{ form.instance.question_filename }}</a>.
+      Choosing a new file replaces it.
+      {% if form.remove_question_pdf %}
+      <div class="form-check">
+        {{ form.remove_question_pdf }}
+        <label class="form-check-label" for="{{ form.remove_question_pdf.id_for_label }}">{{ form.remove_question_pdf.label }}</label>
+      </div>
+      {% endif %}
+    </div>
+  {% endif %}
   {% include "assignments/_field.html" with field=form.instructions %}
   <div class="row">
     <div class="col-md-6">{% include "assignments/_field.html" with field=form.deadline %}</div>

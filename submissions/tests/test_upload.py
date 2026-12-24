@@ -103,7 +103,7 @@ class FileCheckTests(SubmissionTestCase):
         self.assertEqual(self.saved_files(), [])
 
     def test_oversized_file_is_rejected(self):
-        with patch('submissions.forms.MAX_PDF_MB', 0):
+        with patch('assignments.pdf_checks.MAX_PDF_MB', 0):
             self.assertContains(self.upload(), 'too big')
         self.assertFalse(Submission.objects.exists())
 
