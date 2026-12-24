@@ -82,7 +82,7 @@ class FileCheckTests(SubmissionTestCase):
         self.assertEqual(submission.student, self.student)
         self.assertEqual(submission.attempt_number, 1)
         self.assertEqual(submission.original_filename, 'My report.PDF')
-        self.assertEqual(submission.status, Submission.Status.CHECKING)
+        self.assertEqual(submission.status, Submission.Status.SUBMITTED)
         self.assertFalse(submission.is_late)
         with submission.pdf.open('rb') as saved:
             self.assertEqual(saved.read(), content)
@@ -149,7 +149,7 @@ class UploadRuleTests(SubmissionTestCase):
         dashboard = reverse('student_dashboard')
         self.assertContains(self.client.get(dashboard), 'Not uploaded')
         self.upload()
-        self.assertContains(self.client.get(dashboard), 'Checking')
+        self.assertContains(self.client.get(dashboard), 'Officially submitted')
 
 
 class PrivateFileTests(SubmissionTestCase):

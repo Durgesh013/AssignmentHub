@@ -70,17 +70,26 @@ def publish_assignment(request, pk):
 @role_required(User.Role.STUDENT)
 def student_assignment(request, pk):
     assignment = get_object_or_404(Assignment.objects.for_student(request.user), pk=pk)
-    submissions = list(assignment.submissions.filter(student=request.user))
+    submissions = list(
+        assignment.submissions.filter(student=request.user)
+        .select_related('validation_result')
+        .prefetch_related('validation_result__criteria')
+    )
     form = UploadForm()
     if request.method == 'POST':
         form = UploadForm(request.POST, request.FILES)
         if form.is_valid():
             try:
-                services.submit(assignment, request.user, form.cleaned_data['pdf'])
+                submission = services.submit(
+                    assignment, request.user, form.cleaned_data['pdf']
+                )
             except services.SubmissionNotAllowed as error:
                 messages.error(request, str(error))
             else:
-                messages.success(request, 'Your PDF was uploaded.')
+                messages.success(
+                    request,
+                    f'Your PDF was uploaded. Status: {submission.get_status_display()}.',
+                )
             return redirect('student_assignment', pk=pk)
     latest = submissions[0] if submissions else None
     return render(

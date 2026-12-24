@@ -1,0 +1,29 @@
+{% with result=submission.validation_result %}
+<div class="card mb-3">
+  <div class="card-body">
+    <h3 class="h6">Automatic check, attempt {{ submission.attempt_number }}
+      {% if result.is_simulated %}<span class="badge text-bg-warning">SIMULATED: not a real AI check</span>{% endif %}
+    </h3>
+    {% if result %}
+      <p class="mb-1"><strong>{{ result.get_verdict_display }}</strong> ({{ result.confidence_percent|floatformat }}% confident)</p>
+      <p>{{ result.explanation }}</p>
+      <ul class="mb-2">
+        {% for item in result.criteria.all %}
+          <li>
+            {{ item.criterion }}:
+            <strong class="{% if item.outcome == 'passed' %}text-success{% elif item.outcome == 'failed' %}text-danger{% else %}text-warning-emphasis{% endif %}">{{ item.get_outcome_display }}</strong>
+            <span class="text-body-secondary small">{{ item.explanation }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif submission.status == 'checking' %}
+      <p class="mb-0">This check has not finished yet.</p>
+    {% else %}
+      <p>The automatic check could not finish. Your work is saved.</p>
+    {% endif %}
+    {% if submission.status == 'needs_review' %}
+      <p class="mb-0">A teacher will review this and make the final decision. You don't need to do anything now.</p>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

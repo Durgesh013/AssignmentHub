@@ -1,9 +1,17 @@
 """The rules for submissions. Only this file may change a submission's status."""
 
+import logging
+
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from validation import services as validation
+from validation.base import Verdict
+
 from .models import Submission
+
+logger = logging.getLogger(__name__)
 
 
 class SubmissionNotAllowed(Exception):
@@ -23,7 +31,7 @@ def upload_block_reason(assignment, latest):
 
 
 def submit(assignment, student, pdf):
-    """Save a new attempt. The form must already have checked the PDF."""
+    """Save a new attempt, then check it. The form has already checked the file."""
     latest = assignment.submissions.filter(student=student).first()
     reason = upload_block_reason(assignment, latest)
     if reason:
@@ -49,4 +57,45 @@ def submit(assignment, student, pdf):
         raise SubmissionNotAllowed(
             'You have already uploaded your work for this assignment.'
         )
+    check(submission)
     return submission
+
+
+def decide(opinion):
+    """Turn the validator's opinion into (status, review reason).
+
+    Only a confident "valid" skips the teacher.
+    """
+    Status, Reason = Submission.Status, Submission.ReviewReason
+    if opinion.verdict == Verdict.INVALID:
+        return Status.NEEDS_REVIEW, Reason.AI_INVALID
+    if opinion.verdict == Verdict.UNCERTAIN:
+        return Status.NEEDS_REVIEW, Reason.AI_UNCERTAIN
+    if opinion.confidence < settings.VALIDATION_MIN_CONFIDENCE:
+        return Status.NEEDS_REVIEW, Reason.LOW_CONFIDENCE
+    return Status.SUBMITTED, ''
+
+
+def check(submission):
+    """Run the validator and update the status. Work is never lost if it fails."""
+    try:
+        validator = validation.get_validator()
+        opinion = validation.get_opinion(validator, submission)
+        with transaction.atomic():  # save the result and status together
+            validation.save_result(validator, submission, opinion)
+            finish_check(submission, *decide(opinion))
+    except Exception:  # whatever goes wrong, a teacher can still review the work
+        logger.exception('Automatic check failed for submission %s', submission.pk)
+        finish_check(
+            submission,
+            Submission.Status.NEEDS_REVIEW,
+            Submission.ReviewReason.CHECK_FAILED,
+        )
+
+
+def finish_check(submission, status, review_reason):
+    # Only change it if it is still waiting, so a decision is never overwritten.
+    Submission.objects.filter(
+        pk=submission.pk, status=Submission.Status.CHECKING
+    ).update(status=status, review_reason=review_reason)
+    submission.refresh_from_db(fields=['status', 'review_reason'])

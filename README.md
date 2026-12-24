@@ -20,3 +20,17 @@ python manage.py runserver        # open http://127.0.0.1:8000
 ```bash
 python manage.py test
 ```
+
+## Simulated AI validator
+
+The AI check is **pretend** for now. It looks only at the filename:
+
+| Filename contains | Result |
+|---|---|
+| (anything else) | Valid, so officially submitted |
+| `sim_invalid` | Not valid, so a teacher reviews it |
+| `sim_uncertain` | Uncertain, so a teacher reviews it |
+| `sim_lowconf` | Valid with low confidence, so a teacher reviews it |
+| `sim_error` | The check crashes, so a teacher reviews it |
+
+If the server stops during a check, run `python manage.py check_waiting`.

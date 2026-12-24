@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'academics',
     'assignments',
     'submissions',
+    'validation',
 ]
 
 MIDDLEWARE = [
@@ -157,6 +158,13 @@ STATIC_URL = 'static/'
 # Uploaded student files. There is deliberately no public web address for this
 # folder: files are only sent by a view that checks who is asking.
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# The validator that checks submissions. This one is only pretend.
+VALIDATOR = 'validation.simulated.SimulatedValidator'
+
+# "Valid" results at or above this confidence become official automatically.
+VALIDATION_MIN_CONFIDENCE = 0.80
 
 
 # Email

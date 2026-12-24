@@ -20,6 +20,7 @@
       {% endfor %}
     </tbody>
   </table>
+  {% for submission in submissions %}{% include "validation/_result.html" %}{% endfor %}
 {% endif %}
 
 {% if block_reason %}

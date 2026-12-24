@@ -21,6 +21,12 @@ class Submission(models.Model):
         SUBMITTED = 'submitted', 'Officially submitted'
         RETURNED = 'returned', 'Returned'
 
+    class ReviewReason(models.TextChoices):
+        AI_INVALID = 'ai_invalid', 'The AI says it is not valid'
+        AI_UNCERTAIN = 'ai_uncertain', 'The AI is uncertain'
+        LOW_CONFIDENCE = 'low_confidence', 'The AI has low confidence'
+        CHECK_FAILED = 'check_failed', 'The automatic check failed'
+
     # PROTECT: an assignment or student with submissions cannot be deleted.
     assignment = models.ForeignKey(
         Assignment, on_delete=models.PROTECT, related_name='submissions'
@@ -35,6 +41,10 @@ class Submission(models.Model):
     is_late = models.BooleanField(default=False)
     status = models.CharField(
         max_length=20, choices=Status, default=Status.CHECKING
+    )
+    # Why a teacher needs to look at it. Empty if no review was needed.
+    review_reason = models.CharField(
+        max_length=20, choices=ReviewReason, blank=True
     )
 
     class Meta:
